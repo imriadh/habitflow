@@ -83,6 +83,22 @@ button {
   text-decoration: underline;
 }
 
+.btn-small {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-danger);
+}
+
+.btn-danger-ghost:hover {
+  background: #fdf3f2;
+  border-color: #ecc8c2;
+}
+
 /* ---------- navbar ---------- */
 .navbar {
   display: flex;
