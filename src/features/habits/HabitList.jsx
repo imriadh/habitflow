@@ -1,6 +1,13 @@
 import HabitCard from "../../components/HabitCard";
 
-export default function HabitList({ habits, completedTodayByHabit, onToggle, onEdit, onDelete }) {
+export default function HabitList({ 
+  habits, 
+  completedTodayByHabit, 
+  logsByHabit, // NEW: pass the grouped logs
+  onToggle, 
+  onEdit, 
+  onDelete 
+}) {
   if (habits.length === 0) {
     return (
       <div className="empty-state">
@@ -11,16 +18,23 @@ export default function HabitList({ habits, completedTodayByHabit, onToggle, onE
 
   return (
     <div className="habit-list">
-      {habits.map((habit) => (
-        <HabitCard
-          key={habit.id}
-          habit={habit}
-          isDoneToday={Boolean(completedTodayByHabit[habit.id])}
-          onToggle={() => onToggle(habit.id)}
-          onEdit={() => onEdit(habit)}
-          onDelete={() => onDelete(habit.id)}
-        />
-      ))}
+      {habits.map((habit) => {
+        // Get logs for this specific habit, take the last 7
+        const habitLogs = logsByHabit?.[habit.id] || [];
+        const recentCompletions = habitLogs.slice(-7);
+
+        return (
+          <HabitCard
+            key={habit.id}
+            habit={habit}
+            isDoneToday={Boolean(completedTodayByHabit[habit.id])}
+            recentCompletions={recentCompletions}
+            onToggle={() => onToggle(habit.id)}
+            onEdit={() => onEdit(habit)}
+            onDelete={() => onDelete(habit.id)}
+          />
+        );
+      })}
     </div>
   );
 }

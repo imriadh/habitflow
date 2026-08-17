@@ -1,16 +1,52 @@
-# React + Vite
+# HabitFlow 🌱
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A clean, minimal habit tracker that helps you stay consistent — with an AI coach in your pocket.
 
-Currently, two official plugins are available:
+Track daily habits, build streaks, and get personalized motivation powered by Groq (Llama 3.1).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- 🔐 Email/password authentication (Supabase Auth)
+- ✅ Full CRUD for habits
+- 📅 One-tap daily completion with duplicate prevention (enforced at the database level)
+- 🔥 Streak calculation and dashboard stats
+- 🤖 AI Habit Coach — personalized tips based on your last 7 days (Groq + Llama 3.1)
+- 📱 Mobile-first responsive design in pure CSS
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+| Layer      | Technology                         |
+| ---------- | ---------------------------------- |
+| Frontend   | React + Vite                       |
+| Backend/DB | Supabase (PostgreSQL + Auth + RLS) |
+| AI         | Groq API (llama-3.1-8b-instant)    |
+| Styling    | Pure CSS                           |
+| Deployment | Vercel                             |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Live Demo
+
+[Your Vercel URL here]
+
+## Screenshots
+
+_Add 2–3 screenshots: Dashboard, Habits page, AI tip in action_
+
+## Architecture
+
+- `src/services/` — all external calls (Supabase, AI). Components never fetch directly.
+- `src/features/` — feature-based UI + custom hooks (`useHabits`, `useHabitCoach`)
+- `src/utils/` — pure functions (streak calculation, date helpers)
+- `api/coach.js` — serverless function that keeps the AI key out of the browser
+
+Security notes:
+
+- Row Level Security (RLS) ensures users can only access their own data.
+- The unique constraint `(habit_id, completed_date)` prevents double completion at the database level.
+- The Groq API key lives only in the serverless function, never in the frontend bundle.
+
+## Run Locally
+
+```bash
+npm install
+npm run dev
+```

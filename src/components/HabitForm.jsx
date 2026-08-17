@@ -25,38 +25,44 @@ export default function HabitForm({ initialHabit, onSubmit, onCancel }) {
   }
 
   return (
-    <form className="habit-form" onSubmit={handleSubmit}>
-      <label className="field">
-        <span>Name</span>
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g. Read 20 pages"
-          maxLength={60}
-          autoFocus
-        />
-      </label>
+    <div className="modal-overlay" onClick={onCancel}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <h3 className="modal-title">{initialHabit ? "Edit habit" : "New habit"}</h3>
 
-      <label className="field">
-        <span>Description (optional)</span>
-        <input
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Why does this matter to you?"
-          maxLength={140}
-        />
-      </label>
+        <form onSubmit={handleSubmit}>
+          <label className="field">
+            <span>Name</span>
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Read 20 pages"
+              maxLength={60}
+              autoFocus
+            />
+          </label>
 
-      {error && <p className="form-error">{error}</p>}
+          <label className="field">
+            <span>Description (optional)</span>
+            <input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Why does this matter to you?"
+              maxLength={140}
+            />
+          </label>
 
-      <div className="habit-form-actions">
-        <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          Cancel
-        </button>
-        <button className="btn btn-primary" disabled={saving}>
-          {saving ? "Saving…" : initialHabit ? "Save changes" : "Add habit"}
-        </button>
+          {error && <p className="form-error">{error}</p>}
+
+          <div className="modal-actions">
+            <button type="button" className="btn btn-ghost" onClick={onCancel}>
+              Cancel
+            </button>
+            <button className="btn btn-primary" disabled={saving}>
+              {saving ? "Saving…" : initialHabit ? "Save changes" : "Add habit"}
+            </button>
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   );
 }

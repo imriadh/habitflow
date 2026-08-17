@@ -8,6 +8,8 @@ import "../styles/habits.css";
 export default function HabitsPage() {
   const {
     habits,
+    logs,
+    logsByHabit, // <--- ADDED THIS LINE
     loading,
     error,
     completedTodayByHabit,
@@ -24,13 +26,21 @@ export default function HabitsPage() {
   if (loading) return <Spinner fullScreen />;
 
   async function handleCreate(habit) {
-    await addHabit(habit);
-    setShowForm(false);
+    try {
+      await addHabit(habit);
+      setShowForm(false);
+    } catch (err) {
+      setActionError(err.message);
+    }
   }
 
-  async function handleEdit(habit) {
-    await editHabit(editingHabit.id, habit);
-    setEditingHabit(null);
+  async function handleEdit(habitData) {
+    try {
+      await editHabit(editingHabit.id, habitData);
+      setEditingHabit(null);
+    } catch (err) {
+      setActionError(err.message);
+    }
   }
 
   async function handleToggle(habitId) {
@@ -79,6 +89,7 @@ export default function HabitsPage() {
       <HabitList
         habits={habits}
         completedTodayByHabit={completedTodayByHabit}
+        logsByHabit={logsByHabit} // <--- PASSED IT HERE
         onToggle={handleToggle}
         onEdit={setEditingHabit}
         onDelete={handleDelete}

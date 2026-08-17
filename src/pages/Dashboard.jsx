@@ -1,21 +1,30 @@
-// src/pages/Dashboard.jsx
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useHabits } from "../features/habits/useHabits";
 import { calculateStreak } from "../utils/streakCalculator";
 import DashboardStats from "../components/DashboardStats";
 import HabitList from "../features/habits/HabitList";
+import HabitForm from "../components/HabitForm";
 import Spinner from "../components/ui/Spinner";
 import "../styles/dashboard.css";
 
 export default function Dashboard() {
-  const { habits, logsByHabit, completedTodayByHabit, loading, toggleToday } = useHabits();
+  const {
+    habits,
+    logsByHabit,
+    completedTodayByHabit,
+    loading,
+    toggleToday,
+    editHabit,
+    removeHabit,
+  } = useHabits();
 
-  // Calculate Stats
+  const [editingHabit, setEditingHabit] = useState(null);
+  const [actionError, setActionError] = useState("");
+
   const stats = useMemo(() => {
     const totalHabits = habits.length;
     const completedToday = Object.values(completedTodayByHabit).filter(Boolean).length;
 
-    // Find the longest active streak among all habits
     let maxStreak = 0;
     habits.forEach((habit) => {
       const habitLogs = logsByHabit[habit.id] || [];
@@ -26,14 +35,40 @@ export default function Dashboard() {
     return { totalHabits, completedToday, maxStreak };
   }, [habits, logsByHabit, completedTodayByHabit]);
 
+  async function handleEdit(habitData) {
+    setActionError("");
+    try {
+      await editHabit(editingHabit.id, habitData);
+      setEditingHabit(null);
+    } catch (err) {
+      setActionError(err.message);
+    }
+  }
+
+  async function handleDelete(habitId) {
+    const sure = window.confirm("Delete this habit and its entire history?");
+    if (!sure) return;
+
+    setActionError("");
+    try {
+      await removeHabit(habitId);
+    } catch (err) {
+      setActionError(err.message);
+    }
+  }
+
   if (loading) return <Spinner fullScreen />;
 
   return (
     <section className="page">
       <header className="page-header">
         <h2 className="page-title">Dashboard</h2>
-        <p className="page-date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+        <p className="page-date">
+          {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+        </p>
       </header>
+
+      {actionError && <p className="form-error">{actionError}</p>}
 
       <DashboardStats
         total={stats.totalHabits}
@@ -46,12 +81,19 @@ export default function Dashboard() {
       <HabitList
         habits={habits}
         completedTodayByHabit={completedTodayByHabit}
+        logsByHabit={logsByHabit}
         onToggle={toggleToday}
-        // We hide Edit/Delete on Dashboard to keep it clean. 
-        // Users go to /habits for management.
-        onEdit={() => {}} 
-        onDelete={() => {}} 
+        onEdit={setEditingHabit}
+        onDelete={handleDelete}
       />
+
+      {editingHabit && (
+        <HabitForm
+          initialHabit={editingHabit}
+          onSubmit={handleEdit}
+          onCancel={() => setEditingHabit(null)}
+        />
+      )}
     </section>
   );
 }
